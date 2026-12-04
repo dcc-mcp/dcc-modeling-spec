@@ -7,15 +7,71 @@ Houdini, and 3ds Max.
 host measurements at declared stages, detects unusable PNG review captures, and
 packages reference/capture sheets without scoring them.
 
-## Install
+## Install and enable
 
-After the package is published in the DCC-MCP Marketplace:
+The official `dccmcp` CLI is the standard installation and activation path.
+Install it from the [DCC-MCP CLI distribution](https://github.com/dcc-mcp/dcc-mcp-cli).
+Older installations may provide `dcc-mcp-cli` as a compatibility alias; use the
+same arguments with whichever name is available. Review the installer before
+running it:
 
-```powershell
-dcc-mcp-cli marketplace install dcc-modeling-spec --dcc maya
+```sh
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+cat install-cli.sh
+sh ./install-cli.sh
 ```
 
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+Get-Content -Raw .\install-cli.ps1
+& .\install-cli.ps1
+```
+
+The installer places `dccmcp` in a user-local bin directory that is often not
+on `PATH` (it prints a warning when that is the case). If you see that warning,
+add the reported directory to your `PATH` and open a new terminal before
+running any `dccmcp` command. Verify the install from a new terminal:
+
+```sh
+dccmcp --version
+```
+
+Windows users can also use `winget install --id DccMcp.DccMcpCli --exact`;
+macOS users can use `brew tap dcc-mcp/tap && brew install dccmcp`. See the CLI
+repository for release assets and platform details.
+
+Install this skill pack from the marketplace, load it into a running adapter,
+and confirm the typed tools are discoverable through the CLI:
+
+```sh
+dccmcp dcc-types
+dccmcp marketplace search --query dcc-modeling-spec
+dccmcp marketplace install dcc-modeling-spec --reload
+dccmcp load-skill modeling-spec --dcc-type maya
+dccmcp list
+dccmcp search --dcc-type maya
+```
+
+`dccmcp list` shows live DCC instances; it takes no `--dcc-type` flag. Use
+`dccmcp search` to check which typed tools are loaded for the target host.
+
+To inspect the raw tool inventory over MCP, point the CLI at the adapter's
+endpoint (the default is `http://127.0.0.1:9765/mcp`):
+
+```sh
+dccmcp mcp initialize --url http://127.0.0.1:9765/mcp
+dccmcp mcp tools list --url http://127.0.0.1:9765/mcp
+```
+
+That MCP endpoint may expose only a small set of gateway workflow tools, so
+`dccmcp search` is the authoritative check for the modeling tools loaded into
+the adapter. Alternatively, connect an MCP client directly to the adapter's
+MCP URL to see the complete host tool inventory.
+
 Replace `maya` with `blender`, `houdini`, or `3dsmax` for the target adapter.
+The skill tools are host-neutral; actual scene measurements come from the
+adapter's typed host tools. This repository is a skill pack, so it is not
+installed as a Python package.
 
 ## Agent workflow
 
@@ -51,6 +107,4 @@ markdown skill definitions under `skill/`, which agents load from the repository
 or the skill marketplace rather than via `pip install`.
 
 It is therefore intentionally **not published to PyPI**, and no release
-workflow exists for that purpose. Tracked in [PIP-3630][pip3630].
-
-[pip3630]: https://monica.woa.com/issues/01a0d880-e0c8-7ee2-8f7c-ccc783e279dc
+workflow exists for that purpose.
