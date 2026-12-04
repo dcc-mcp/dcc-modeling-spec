@@ -7,15 +7,49 @@ Houdini, and 3ds Max.
 host measurements at declared stages, detects unusable PNG review captures, and
 packages reference/capture sheets without scoring them.
 
-## Install
+## Install and enable
 
-After the package is published in the DCC-MCP Marketplace:
+The official `dccmcp` CLI is the standard installation and activation path.
+Install it from the [DCC-MCP CLI distribution](https://github.com/dcc-mcp/dcc-mcp-cli).
+Older installations may provide `dcc-mcp-cli` as a compatibility alias; use the
+same arguments with whichever name is available. Review the installer before
+running it, then confirm the executable:
+
+```sh
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+cat install-cli.sh
+sh ./install-cli.sh
+dccmcp --version
+```
 
 ```powershell
-dcc-mcp-cli marketplace install dcc-modeling-spec --dcc maya
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+Get-Content -Raw .\install-cli.ps1
+& .\install-cli.ps1
+dccmcp --version
+```
+
+Windows users can also use `winget install --id DccMcp.DccMcpCli --exact`;
+macOS users can use `brew tap dcc-mcp/tap && brew install dccmcp`. See the CLI
+repository for release assets and platform details.
+
+Install this skill pack from the marketplace, load it into a running adapter,
+and confirm discovery exposes the typed tools through the CLI:
+
+```sh
+dccmcp dcc-types
+dccmcp marketplace search --query dcc-modeling-spec
+dccmcp marketplace install dcc-modeling-spec --reload
+dccmcp load-skill modeling-spec --dcc-type maya
+dccmcp list --dcc-type maya
+dccmcp mcp initialize --url http://127.0.0.1:9765/mcp
+dccmcp mcp tools list --url http://127.0.0.1:9765/mcp
 ```
 
 Replace `maya` with `blender`, `houdini`, or `3dsmax` for the target adapter.
+The skill tools are host-neutral; actual scene measurements come from the
+adapter's typed host tools. This repository is a skill pack, so it is not
+installed as a Python package.
 
 ## Agent workflow
 
